@@ -77,7 +77,8 @@ async def judge(
         model=settings.openai_model,
         model_settings=ModelSettings(
             store=False,
-            max_tokens=12000,
+            max_tokens=settings.max_output_tokens,
+            reasoning={"effort": settings.reasoning_effort},
             retry=ModelRetrySettings(
                 max_retries=settings.internal_retries,
                 policy=retry_policies.all(

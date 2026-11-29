@@ -1,6 +1,7 @@
 # 환경 설정 로딩
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
     token_encryption_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
     openai_model: str = "gpt-5-mini"
+    reasoning_effort: Literal["medium", "high"] = "medium"
     langfuse_tracing_enabled: bool = False
     langfuse_base_url: str = ""
     langfuse_public_key: str = ""
@@ -39,6 +41,8 @@ class Settings(BaseSettings):
     max_input_bytes: int = Field(default=20_000_000, ge=1000)
     # 리뷰 요청의 입력 토큰 한도
     max_input_tokens: int = Field(default=200_000, ge=1)
+    # 리뷰 요청의 출력 토큰 한도(추론 토큰 포함)
+    max_output_tokens: int = Field(default=50_000, ge=1)
     # 관련 파일 후보의 최대 크기(바이트)
     max_related_file_bytes: int = Field(default=18000, ge=500)
     # 함께 조회할 관련 파일 수
