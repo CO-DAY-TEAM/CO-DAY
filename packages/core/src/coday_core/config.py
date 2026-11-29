@@ -1,6 +1,7 @@
 # 환경 설정 로딩
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,7 +21,7 @@ class Settings(BaseSettings):
     token_encryption_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
     openai_model: str = "gpt-5-mini"
-    reasoning_effort: str = "medium"
+    reasoning_effort: Literal["medium", "high"] = "medium"
     langfuse_tracing_enabled: bool = False
     langfuse_base_url: str = ""
     langfuse_public_key: str = ""
