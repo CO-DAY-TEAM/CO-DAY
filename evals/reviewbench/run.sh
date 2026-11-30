@@ -72,7 +72,8 @@ jq -n \
   cd "$run" &&
   TRY_AGENT_WORK="$work" bash "$reviewbench/scripts/try-agent.sh" \
     "$image" "$@" \
-    -e OPENAI_API_KEY \
+    -e REVIEW_PROVIDER \
+    -e REVIEW_API_KEY \
     -e RB_CONFIG_MODEL \
     -e RB_AGENT=coday
 )

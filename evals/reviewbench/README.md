@@ -26,6 +26,8 @@ Git, 실행 중인 Docker Desktop, Node.js 20 이상, npm, Bash, jq가 필요합
 cp evals/reviewbench/.env.example evals/reviewbench/.env
 ```
 
+리뷰 provider를 바꿀 때는 `REVIEW_PROVIDER`, `RB_CONFIG_MODEL`, `REVIEW_API_KEY`를 함께 변경합니다.
+
 ### ReviewBench 설치
 
 `REVIEWBENCH_COMMIT`에 적힌 기준 커밋의 공식 평가 도구와 의존성을 설치합니다.
@@ -83,7 +85,7 @@ pi 화면에서 `/login`을 입력하고 **ChatGPT Plus/Pro (Codex)**를 선택�
 
 #### OpenAI API 키
 
-`.env`에 `JUDGE_PROVIDER=openai`를 지정합니다. 리뷰 생성에 사용하는 `OPENAI_API_KEY`를 채점에도 사용하며, pi 로그인은 필요하지 않습니다. 리뷰 생성과 채점 모두 해당 키의 API 사용량으로 과금됩니다.
+`.env`에 `JUDGE_PROVIDER=openai`를 지정합니다. `OPENAI_API_KEY`로 채점하며, pi 로그인은 필요하지 않습니다. 채점은 해당 키의 API 사용량으로 과금됩니다.
 
 pi의 `.cache/pi/auth.json`에 `openai` API 키를 따로 저장한 경우에는 pi의 인증 우선순위에 따라 저장된 키로 채점합니다.
 
@@ -137,6 +139,6 @@ PR 저장소는 `.cache/work/repos/`에서 재사용하고 리뷰·점수는 실
 docker build --platform linux/amd64 -f evals/reviewbench/Dockerfile -t coday-reviewbench:dev .
 ```
 
-제출 시 리뷰 모델, OpenAI API 주소(`https://api.openai.com/v1`), `OPENAI_API_KEY`를 로컬과 동일하게 지정합니다.
+공식 제출은 현재 OpenAI 리뷰 모델만 지원합니다. 제출 시 리뷰 모델, OpenAI API 주소(`https://api.openai.com/v1`), `REVIEW_API_KEY`를 로컬과 동일하게 지정합니다.
 
 개인 Codex 로그인과 심사 설정은 이미지에 포함되지 않습니다. 공식 심사는 별도 모델로 다시 실행되므로 로컬 점수와 달라질 수 있습니다.
