@@ -19,8 +19,9 @@ class Settings(BaseSettings):
     github_private_key_path: Path = Path("github-app.pem")
     github_webhook_secret: SecretStr = SecretStr("")
     token_encryption_key: SecretStr = SecretStr("")
-    openai_api_key: SecretStr = SecretStr("")
-    openai_model: str = "gpt-5-mini"
+    review_provider: Literal["openai", "meta", "upstage"] = "openai"
+    review_model: str = "gpt-5.6-terra"
+    review_api_key: SecretStr = SecretStr("")
     reasoning_effort: Literal["medium", "high"] = "medium"
     langfuse_tracing_enabled: bool = False
     langfuse_base_url: str = ""
@@ -53,6 +54,14 @@ class Settings(BaseSettings):
     worker_recoveries: int = Field(default=3, ge=1, le=10)
     # API 서버에서 제공할 프런트엔드 빌드 결과 경로
     web_dist: Path = Path("apps/web/dist")
+
+    @property
+    def review_base_url(self) -> str | None:
+        return {
+            "openai": None,  # OpenAI SDK 기본 주소
+            "meta": "https://api.meta.ai/v1",
+            "upstage": "https://api.upstage.ai/v1",
+        }[self.review_provider]
 
     @property
     def secure_cookies(self) -> bool:

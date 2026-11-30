@@ -69,7 +69,7 @@ async def test_judge_reviews_all_files_in_one_call(inputs, monkeypatch):
     run = AsyncMock(return_value=SimpleNamespace(final_output=output))
     reserve = AsyncMock()
     monkeypatch.setattr(service.Runner, "run", run)
-    settings = Settings(_env_file=None, openai_api_key="test-key")
+    settings = Settings(_env_file=None, review_api_key="test-key")
 
     result = await service.judge(inputs, "리뷰 지침", settings, reserve)
 
@@ -81,7 +81,7 @@ async def test_judge_reviews_all_files_in_one_call(inputs, monkeypatch):
 
 # 전체 입력이 정확히 200,000토큰이면 통과하고, 한 토큰이라도 초과하면 모델 호출 전에 종료한다.
 async def test_judge_payload_token_limit(inputs, monkeypatch):
-    settings = Settings(_env_file=None, openai_api_key="test-key")
+    settings = Settings(_env_file=None, review_api_key="test-key")
     run = AsyncMock(return_value=SimpleNamespace(final_output=ReviewResult()))
     reserve = AsyncMock()
     monkeypatch.setattr(service.Runner, "run", run)

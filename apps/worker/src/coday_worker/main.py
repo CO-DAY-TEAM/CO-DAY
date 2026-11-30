@@ -19,10 +19,11 @@ async def main():
         setup_langfuse(settings)
         github = GitHub(settings)
         stack.push_async_callback(github.close)
-        if settings.openai_api_key.get_secret_value():
+        if settings.review_api_key.get_secret_value():
             client = await stack.enter_async_context(
                 AsyncOpenAI(
-                    api_key=settings.openai_api_key.get_secret_value(),
+                    api_key=settings.review_api_key.get_secret_value(),
+                    base_url=settings.review_base_url,
                     max_retries=0,
                     timeout=180,
                 )
