@@ -195,7 +195,7 @@ async def run_review(github: GitHub, review_id: str, connection=None, backend_pi
                     output = await judge(
                         inputs,
                         review.settings.get("instructions", ""),
-                        github.settings.model_copy(update={"openai_model": review.model}),
+                        github.settings.model_copy(update={"review_model": review.model}),
                         reserve_ai_call,
                     )
                 except ServiceError:

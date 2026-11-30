@@ -1,6 +1,7 @@
 # 환경 설정 로딩
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,8 +19,10 @@ class Settings(BaseSettings):
     github_private_key_path: Path = Path("github-app.pem")
     github_webhook_secret: SecretStr = SecretStr("")
     token_encryption_key: SecretStr = SecretStr("")
-    openai_api_key: SecretStr = SecretStr("")
-    openai_model: str = "gpt-5-mini"
+    review_provider: Literal["openai", "meta", "upstage"] = "openai"
+    review_model: str = "gpt-5.6-terra"
+    review_api_key: SecretStr = SecretStr("")
+    reasoning_effort: Literal["medium", "high"] = "medium"
     langfuse_tracing_enabled: bool = False
     langfuse_base_url: str = ""
     langfuse_public_key: str = ""
@@ -39,6 +42,8 @@ class Settings(BaseSettings):
     max_input_bytes: int = Field(default=20_000_000, ge=1000)
     # 리뷰 요청의 입력 토큰 한도
     max_input_tokens: int = Field(default=200_000, ge=1)
+    # 리뷰 요청의 출력 토큰 한도(추론 토큰 포함)
+    max_output_tokens: int = Field(default=50_000, ge=1)
     # 관련 파일 후보의 최대 크기(바이트)
     max_related_file_bytes: int = Field(default=18000, ge=500)
     # 함께 조회할 관련 파일 수
@@ -49,6 +54,14 @@ class Settings(BaseSettings):
     worker_recoveries: int = Field(default=3, ge=1, le=10)
     # API 서버에서 제공할 프런트엔드 빌드 결과 경로
     web_dist: Path = Path("apps/web/dist")
+
+    @property
+    def review_base_url(self) -> str | None:
+        return {
+            "openai": None,  # OpenAI SDK 기본 주소
+            "meta": "https://api.meta.ai/v1",
+            "upstage": "https://api.upstage.ai/v1",
+        }[self.review_provider]
 
     @property
     def secure_cookies(self) -> bool:
