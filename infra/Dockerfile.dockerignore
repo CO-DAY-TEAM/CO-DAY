@@ -1,0 +1,19 @@
+# 기본적으로 제외한 뒤 이미지 빌드에 필요한 파일만 허용
+**
+
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!packages/**
+!apps/api/**
+!apps/worker/**
+!apps/web/**
+!infra/migrations/**
+
+# 허용한 디렉터리 안에서도 로컬 생성 파일, 테스트, 인증 정보는 제외
+**/__pycache__
+**/tests
+apps/web/node_modules
+apps/web/dist
+**/.env
+**/*.pem
