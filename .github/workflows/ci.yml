@@ -2,11 +2,20 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, prototype]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 같은 PR에 새 커밋이 올라오면 이전 실행 취소
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
 
@@ -15,7 +24,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: uv sync --all-packages
+        run: uv sync --all-packages --locked
 
       - name: Lint
         run: uv run ruff check .
@@ -23,5 +32,42 @@ jobs:
       - name: Format check
         run: uv run ruff format --check .
 
+      - name: Start database
+        run: docker compose up -d --wait db
+
       - name: Run tests
         run: uv run pytest -q
+
+      - name: Stop database
+        if: always()
+        run: docker compose down -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          working-directory: apps/web
+          require-lockfile: true
+
+      - name: Lint
+        working-directory: apps/web
+        run: pnpm lint
+
+      - name: Build
+        working-directory: apps/web
+        run: pnpm build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build Docker image
+        run: docker build -f infra/Dockerfile .

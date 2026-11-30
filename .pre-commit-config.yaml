@@ -6,6 +6,7 @@ repos:
     hooks:
       # YAML 문법 검사
       - id: check-yaml
+        args: [--allow-multiple-documents]
 
       # TOML 문법 검사
       - id: check-toml
