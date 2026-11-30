@@ -23,5 +23,12 @@ jobs:
       - name: Format check
         run: uv run ruff format --check .
 
+      - name: Start database
+        run: docker compose up -d --wait db
+
       - name: Run tests
         run: uv run pytest -q
+
+      - name: Stop database
+        if: always()
+        run: docker compose down -v
