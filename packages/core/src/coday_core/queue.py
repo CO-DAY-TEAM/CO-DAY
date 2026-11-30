@@ -155,7 +155,7 @@ async def enqueue(
             head_sha=head,
             base_sha=pr["base"]["sha"],
             settings=settings.model_dump(),
-            model=github.settings.openai_model,
+            model=github.settings.review_model,
             trigger=trigger,
             requester=requester,
         )

@@ -60,7 +60,7 @@ async def judge(
     settings: Settings,
     reserve_attempt: Callable[[], Awaitable[None]],
 ) -> ReviewResult:
-    if not settings.openai_api_key.get_secret_value():
+    if not settings.review_api_key.get_secret_value():
         raise ServiceError(
             "ai_not_configured",
             "서비스 AI 연결이 설정되지 않았습니다. 운영자에게 문의해 주세요.",
@@ -74,10 +74,11 @@ async def judge(
     agent = Agent(
         name="review-agent",
         instructions=INSTRUCTIONS,
-        model=settings.openai_model,
+        model=settings.review_model,
         model_settings=ModelSettings(
             store=False,
-            max_tokens=12000,
+            max_tokens=settings.max_output_tokens,
+            reasoning={"effort": settings.reasoning_effort},
             retry=ModelRetrySettings(
                 max_retries=settings.internal_retries,
                 policy=retry_policies.all(
