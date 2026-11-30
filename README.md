@@ -125,5 +125,8 @@ docker compose up --build
 ## 테스트
 
 ```bash
+# 테스트에 필요한 DB 실행
+docker compose up -d --wait db
+
 uv run pytest
 ```
