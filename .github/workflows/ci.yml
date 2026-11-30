@@ -53,3 +53,12 @@ jobs:
       - name: Build
         working-directory: apps/web
         run: pnpm build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build Docker image
+        run: docker build -f infra/Dockerfile .
