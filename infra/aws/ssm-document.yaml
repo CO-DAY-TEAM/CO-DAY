@@ -1,0 +1,23 @@
+schemaVersion: "2.2"
+description: Deploy a CO-DAY main commit
+parameters:
+  Commit:
+    type: String
+    allowedPattern: "^[0-9a-f]{40}$"
+    interpolationType: ENV_VAR
+mainSteps:
+  - action: aws:runShellScript
+    name: deploy
+    inputs:
+      timeoutSeconds: "600"
+      runCommand:
+        - |
+          sudo -H -u ubuntu bash -euc '
+            cd ~/coday
+            git fetch origin main
+            git merge --ff-only "$1"
+            test "$(git rev-parse HEAD)" = "$1"
+            docker compose --profile https up -d --build --quiet-build
+            sleep 10
+            docker compose ps --status running --services | grep -qx worker
+          ' deploy "$SSM_Commit"
