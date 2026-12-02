@@ -2,11 +2,11 @@
 
 GitHub Pull Request를 자동으로 분석해 리뷰 코멘트를 남기는 AI 코드 리뷰 에이전트와, 처리 결과·통계·설정을 제공하는 대시보드입니다.
 
-🔗 서비스 주소: https://co-day.me (준비 중)
+🔗 서비스 주소: https://co-day.me (테스트 운영 중)
 
-![CO-DAY 대시보드 데모](assets/readme/dashboard-demo.webp)
-
-![CO-DAY PR 리뷰 데모](assets/readme/pr-review-demo.webp)
+| 대시보드 | PR 리뷰 |
+| --- | --- |
+| <img src="assets/readme/dashboard-demo.webp" alt="CO-DAY 대시보드 데모" width="390"> | <img src="assets/readme/pr-review-demo.webp" alt="CO-DAY PR 리뷰 데모" width="390"> |
 
 ## 주요 기능
 
