@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from agents import trace
 from coday_contracts import ReviewInput, ReviewJob, ReviewResult, ReviewSettings
-from coday_core.access import disable_access, effective_settings
+from coday_core.access import effective_settings
 from coday_core.db import engine, transaction
 from coday_core.db.models import Delivery, Installation, Repository, Review, now
 from coday_core.errors import GitHubError, ServiceError, Stopped
@@ -109,14 +109,6 @@ async def run_review(github: GitHub, review_id: str, connection=None, backend_pi
                 or current_repo.installation_id != installation_id
             ):
                 raise Stopped("access_removed", "저장소 접근이 해제되었습니다.")
-        try:
-            await github.check_installation(installation_id, repo.full_name)
-        except ServiceError as error:
-            if error.code == "access_removed":
-                with transaction() as db:
-                    disable_access(db, installation_id, [repo.id])
-                raise Stopped(error.code, error.message) from error
-            raise
         if check_head:
             current_pr = await github.request(
                 token, "GET", f"{repo_path(repo.full_name)}/pulls/{review.pr_number}"
@@ -261,7 +253,6 @@ async def run_review(github: GitHub, review_id: str, connection=None, backend_pi
                         .limit(1)
                     )
                 if allowed:
-                    await github.check_installation(installation_id, repo.full_name)
                     if replacement:
                         await progress(
                             github,
