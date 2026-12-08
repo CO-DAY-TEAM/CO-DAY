@@ -213,7 +213,6 @@ async def run_review(github: GitHub, review_id: str, connection=None, backend_pi
             "분석을 마쳤습니다. 리뷰를 게시하고 있습니다.",
         )
         await act(github, token, repo.full_name, review_id, guard)
-        await guard()
         with transaction() as db:
             has_findings = bool(db.get(Review, review_id).result["findings"])
         description = (
