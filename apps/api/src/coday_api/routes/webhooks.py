@@ -4,7 +4,12 @@ import json
 from coday_core.db import transaction
 from coday_core.db.models import Delivery
 from coday_core.errors import ServiceError
-from coday_pipeline.ingest.service import apply_revocation, verify_signature
+from coday_pipeline.ingest.service import (
+    WEBHOOK_EVENTS,
+    apply_revocation,
+    classify_delivery,
+    verify_signature,
+)
 from fastapi import APIRouter, Request
 from sqlalchemy.dialects.postgresql import insert
 
@@ -34,13 +39,7 @@ async def webhook(request: Request):
         raise ServiceError(
             "invalid_delivery", "webhook의 X-GitHub-Delivery 헤더가 필요합니다.", 400
         )
-    if event not in {
-        "pull_request",
-        "issue_comment",
-        "installation",
-        "installation_repositories",
-        "ping",
-    }:
+    if event not in WEBHOOK_EVENTS:
         return {"accepted": True}
     try:
         payload = json.loads(body)
@@ -48,6 +47,9 @@ async def webhook(request: Request):
             raise ValueError()
     except ValueError as error:
         raise ServiceError("invalid_payload", "webhook 본문이 유효하지 않습니다.", 400) from error
+    status = classify_delivery(event, payload, request.app.state.settings.github_app_slug)
+    if status is None:
+        return {"accepted": True}
     with transaction() as db:
         inserted = db.execute(
             insert(Delivery)
@@ -55,7 +57,7 @@ async def webhook(request: Request):
                 id=delivery_id,
                 event=event,
                 payload=payload,
-                status="completed" if event == "ping" else "queued",
+                status=status,
             )
             .on_conflict_do_nothing()
             .returning(Delivery.id)

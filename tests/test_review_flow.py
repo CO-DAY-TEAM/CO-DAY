@@ -177,11 +177,19 @@ async def test_signed_webhook_queues_one_review_per_delivery(github):
         "repository": {"id": 20, "full_name": "owner/test", "private": True},
         "action": "opened",
         "number": 1,
+        "pull_request": {
+            "state": "open",
+            "draft": False,
+            "user": {"type": "User", "login": "owner"},
+            "head": {"repo": {"id": 20}},
+        },
     }
     raw = json.dumps(payload).encode()
     signature = "sha256=" + hmac.new(b"test-secret", raw, hashlib.sha256).hexdigest()
     with TestClient(app) as client:
-        app.state.settings = Settings(_env_file=None, github_webhook_secret="test-secret")
+        app.state.settings = Settings(
+            _env_file=None, github_webhook_secret="test-secret", github_app_slug="co-day-review"
+        )
         headers = {
             "x-github-event": "pull_request",
             "x-github-delivery": "one",
@@ -205,6 +213,127 @@ async def test_signed_webhook_queues_one_review_per_delivery(github):
         assert db.scalar(select(func.count()).select_from(Review)) == 1
         assert review.status == "queued"
         assert review.trigger == "automatic"
+
+
+# 처리 대상이 아닌 웹훅은 deliveries에 저장하지 않고, 설치 중단은 즉시 완료 상태로 기록해 중복 재전송을 막는지 확인한다.
+async def test_webhook_filters_noise_and_records_revocation_completed(github):
+    def post(client: TestClient, event: str, delivery_id: str, payload: dict):
+        raw = json.dumps(payload).encode()
+        signature = "sha256=" + hmac.new(b"test-secret", raw, hashlib.sha256).hexdigest()
+        return client.post(
+            "/api/webhooks/github",
+            content=raw,
+            headers={
+                "x-github-event": event,
+                "x-github-delivery": delivery_id,
+                "x-hub-signature-256": signature,
+            },
+        )
+
+    with TestClient(app) as client:
+        app.state.settings = Settings(
+            _env_file=None, github_webhook_secret="test-secret", github_app_slug="co-day-review"
+        )
+        ignored = [
+            ("ping", "d-ping", {"zen": "keep it simple"}),
+            (
+                "installation",
+                "d-perms",
+                {"action": "new_permissions_accepted", "installation": {"id": 1}},
+            ),
+            (
+                "pull_request",
+                "d-edited",
+                {
+                    "action": "edited",
+                    "installation": {"id": 1},
+                    "repository": {"id": 20, "full_name": "owner/test"},
+                    "number": 1,
+                    "pull_request": {
+                        "state": "open",
+                        "draft": False,
+                        "user": {"type": "User", "login": "owner"},
+                        "head": {"repo": {"id": 20}},
+                    },
+                },
+            ),
+            (
+                "pull_request",
+                "d-draft",
+                {
+                    "action": "opened",
+                    "installation": {"id": 1},
+                    "repository": {"id": 20, "full_name": "owner/test"},
+                    "number": 1,
+                    "pull_request": {
+                        "state": "open",
+                        "draft": True,
+                        "user": {"type": "User", "login": "owner"},
+                        "head": {"repo": {"id": 20}},
+                    },
+                },
+            ),
+            (
+                "issue_comment",
+                "d-comment-edited",
+                {
+                    "action": "edited",
+                    "installation": {"id": 1},
+                    "repository": {"id": 20, "full_name": "owner/test"},
+                    "issue": {"number": 1, "state": "open", "pull_request": {"url": "..."}},
+                    "comment": {
+                        "user": {"type": "User", "login": "owner"},
+                        "body": "@co-day-review review",
+                    },
+                },
+            ),
+            (
+                "issue_comment",
+                "d-bot-comment",
+                {
+                    "action": "created",
+                    "installation": {"id": 1},
+                    "repository": {"id": 20, "full_name": "owner/test"},
+                    "issue": {"number": 1, "state": "open", "pull_request": {"url": "..."}},
+                    "comment": {
+                        "user": {"type": "Bot", "login": "co-day-review[bot]"},
+                        "body": "@co-day-review review",
+                    },
+                },
+            ),
+        ]
+        for event, delivery_id, payload in ignored:
+            assert post(client, event, delivery_id, payload).status_code == 202
+        with transaction() as db:
+            assert db.scalar(select(func.count()).select_from(Delivery)) == 0
+
+        valid_comment = {
+            "action": "created",
+            "installation": {"id": 1},
+            "repository": {"id": 20, "full_name": "owner/test"},
+            "issue": {"number": 1, "state": "open", "pull_request": {"url": "..."}},
+            "comment": {
+                "user": {"type": "User", "login": "owner"},
+                "body": "@co-day-review review",
+            },
+        }
+        assert post(client, "issue_comment", "d-manual", valid_comment).status_code == 202
+        with transaction() as db:
+            manual_delivery = db.get(Delivery, "d-manual")
+            assert manual_delivery is not None and manual_delivery.status == "queued"
+
+        suspend_payload = {"action": "suspend", "installation": {"id": 1}}
+        assert post(client, "installation", "d-suspend", suspend_payload).status_code == 202
+        with transaction() as db:
+            delivery = db.get(Delivery, "d-suspend")
+            assert delivery is not None and delivery.status == "completed"
+            assert db.get(Installation, 1).active is False
+            # 이후 재개된 상태에서 동일 delivery_id가 재전송돼도 중복 비활성화되지 않는다.
+            db.get(Installation, 1).active = True
+
+        assert post(client, "installation", "d-suspend", suspend_payload).status_code == 202
+        with transaction() as db:
+            assert db.get(Installation, 1).active is True
 
 
 # 수동 재리뷰는 현재 head를 새로 분석하고, 이전 리뷰에 있던 문제도 다시 게시하는지 확인한다.
