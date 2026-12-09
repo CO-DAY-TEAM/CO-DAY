@@ -67,13 +67,41 @@ async def enqueue(
         await repository_access(github, repository_id, requester, "write")
     with transaction() as db:
         repo = db.get(Repository, repository_id)
+        install = db.get(Installation, repo.installation_id) if repo else None
+        if not repo or not install or not install.active or not repo.active:
+            return None
+        installation_id, repo_id, full_name = install.id, repo.id, repo.full_name
+
+    # DB 행 잠금을 잡은 채 외부 HTTP를 await하지 않도록 GitHub PR 조회를 트랜잭션 밖에서 수행한다.
+    token = await github.installation_token(installation_id, repo_id)
+    pr = await github.request(token, "GET", f"{repo_path(full_name)}/pulls/{number}")
+    if pr["state"] != "open":
+        raise ServiceError("pr_closed", "open 상태의 PR에서 리뷰를 요청해 주세요.")
+    if trigger == "automatic" and (
+        pr["draft"]
+        or pr["user"]["type"] == "Bot"
+        or pr["user"]["login"].endswith("[bot]")
+        or not pr["head"]["repo"]
+        or pr["head"]["repo"]["id"] != repo_id
+    ):
+        return None
+    head = pr["head"]["sha"]
+
+    with transaction() as db:
+        repo = db.get(Repository, repository_id)
         if not repo:
             return None
+        # installation 단위 DB 잠금으로 실행 기록 확인과 생성을 순서대로 처리한다.
         install = db.scalar(
             select(Installation).where(Installation.id == repo.installation_id).with_for_update()
         )
         db.refresh(repo)
-        if not install.active or not repo.active:
+        if (
+            not install
+            or not install.active
+            or not repo.active
+            or repo.installation_id != install.id
+        ):
             return None
         if install.paused:
             raise ServiceError(
@@ -86,7 +114,6 @@ async def enqueue(
         existing = db.scalar(select(Review).where(Review.request_key == request_key))
         if existing:
             return existing.id
-        # installation 단위 DB 잠금으로 실행 기록 확인과 생성을 순서대로 처리한다.
         # failed·cancelled를 포함해 자동·수동 실행 기록이 있으면 자동 리뷰를 추가하지 않는다.
         if trigger == "automatic" and db.scalar(
             select(Review.id)
@@ -97,19 +124,6 @@ async def enqueue(
             .limit(1)
         ):
             return None
-        token = await github.installation_token(install.id, repo.id)
-        pr = await github.request(token, "GET", f"{repo_path(repo.full_name)}/pulls/{number}")
-        if pr["state"] != "open":
-            raise ServiceError("pr_closed", "open 상태의 PR에서 리뷰를 요청해 주세요.")
-        if trigger == "automatic" and (
-            pr["draft"]
-            or pr["user"]["type"] == "Bot"
-            or pr["user"]["login"].endswith("[bot]")
-            or not pr["head"]["repo"]
-            or pr["head"]["repo"]["id"] != repo.id
-        ):
-            return None
-        head = pr["head"]["sha"]
         db.execute(
             insert(PullRequest)
             .values(repository_id=repo.id, number=number, head_sha=head)
