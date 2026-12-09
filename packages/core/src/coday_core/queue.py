@@ -182,24 +182,37 @@ async def retry_review(github: GitHub, review_id: str, login: str):
         review = db.get(Review, review_id)
         if not review:
             raise ServiceError("not_found", "리뷰를 찾을 수 없습니다.", 404)
-    repo, install, token, _ = await repository_access(github, review.repository_id, login, "write")
+        repository_id, pr_number, head_sha = review.repository_id, review.pr_number, review.head_sha
+    repo, install, token, _ = await repository_access(github, repository_id, login, "write")
+
+    # DB 행 잠금을 잡은 채 외부 HTTP를 await하지 않도록 GitHub PR 조회를 트랜잭션 밖에서 수행한다.
+    pr = await github.request(token, "GET", f"{repo_path(repo.full_name)}/pulls/{pr_number}")
+    if pr["state"] != "open" or pr["head"]["sha"] != head_sha:
+        raise ServiceError(
+            "head_changed",
+            "PR이 closed 상태이거나 새 커밋 등으로 head SHA가 변경되었습니다. open 상태의 PR에서 새 리뷰를 요청해 주세요.",
+        )
+
     with transaction() as db:
         install = db.scalar(
             select(Installation).where(Installation.id == install.id).with_for_update()
         )
+        repo_row = db.get(Repository, repo.id)
         review = db.scalar(select(Review).where(Review.id == review_id).with_for_update())
+        if (
+            not install
+            or not install.active
+            or not repo_row
+            or not repo_row.active
+            or repo_row.installation_id != install.id
+        ):
+            raise ServiceError("access_removed", "접근 가능한 저장소가 아닙니다.", 403)
         if install.paused:
             raise ServiceError("paused", "전체 중지 상태입니다. 중지를 해제한 뒤 재시도해 주세요.")
+        if not review:
+            raise ServiceError("not_found", "리뷰를 찾을 수 없습니다.", 404)
         if review.status != "failed":
             raise ServiceError("not_failed", "실패한 리뷰만 재시도할 수 있습니다.")
-        pr = await github.request(
-            token, "GET", f"{repo_path(repo.full_name)}/pulls/{review.pr_number}"
-        )
-        if pr["state"] != "open" or pr["head"]["sha"] != review.head_sha:
-            raise ServiceError(
-                "head_changed",
-                "PR이 closed 상태이거나 새 커밋 등으로 head SHA가 변경되었습니다. open 상태의 PR에서 새 리뷰를 요청해 주세요.",
-            )
         if db.scalar(
             select(Review.id).where(
                 Review.repository_id == repo.id,
