@@ -1,11 +1,14 @@
+import asyncio
 import hashlib
 import hmac
 import json
 from contextlib import contextmanager
 from datetime import timedelta
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import pytest
+from coday_api.dependencies import user_token
 from coday_api.main import app
 from coday_contracts import AnalyzedFile, Finding, ReviewInput, ReviewResult, ReviewSettings
 from coday_core import queue
@@ -20,6 +23,7 @@ from coday_core.db.models import (
     DailyUsage,
     Delivery,
     Installation,
+    LoginSession,
     PostedFinding,
     Repository,
     Review,
@@ -30,6 +34,7 @@ from coday_core.queue import enqueue, retry_review, today_kst
 from coday_pipeline.analyze.diff_parser import parse_patch
 from coday_pipeline.ingest.service import ingest
 from coday_worker import runner
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, text
 
@@ -522,6 +527,56 @@ def test_login_callback_failure_redirects_to_ui(github, monkeypatch):
         response = client.get(f"/api/auth/callback?code=x&state={state}", follow_redirects=False)
         assert response.status_code == 303
         assert response.headers["location"] == "/?review=123&login_error=login_failed"
+
+
+# 만료된 토큰을 동시에 갱신해도 데드락 없이 OAuth 갱신을 한 번만 수행하는지 확인한다.
+async def test_concurrent_user_token_refresh_does_not_deadlock():
+    key = Fernet.generate_key().decode()
+    fernet = Fernet(key.encode())
+    with transaction() as db:
+        session = LoginSession(
+            id="session-concurrent-refresh",
+            user_id=10,
+            login="owner",
+            token=fernet.encrypt(b"expired-token").decode(),
+            refresh_token=fernet.encrypt(b"refresh-1").decode(),
+            token_expires_at=now() - timedelta(minutes=1),
+            csrf="csrf-token",
+            expires_at=now() + timedelta(days=7),
+        )
+        db.add(session)
+
+    oauth_calls = 0
+
+    async def slow_oauth(**data):
+        nonlocal oauth_calls
+        oauth_calls += 1
+        assert data == {"grant_type": "refresh_token", "refresh_token": "refresh-1"}
+        await asyncio.sleep(0.05)
+        return {
+            "access_token": "fresh-token",
+            "refresh_token": "refresh-2",
+            "expires_in": 28800,
+        }
+
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(
+                settings=Settings(_env_file=None, token_encryption_key=key),
+                github=SimpleNamespace(oauth=slow_oauth),
+            )
+        )
+    )
+    first, second = await asyncio.gather(
+        user_token(request, session),
+        user_token(request, session),
+    )
+    assert (first, second) == ("fresh-token", "fresh-token")
+    assert oauth_calls == 1
+    with transaction() as db:
+        updated = db.get(LoginSession, session.id)
+        assert fernet.decrypt(updated.token.encode()).decode() == "fresh-token"
+        assert fernet.decrypt(updated.refresh_token.encode()).decode() == "refresh-2"
 
 
 # 수동 리뷰 중 head가 바뀌면 결과 게시를 막고 진행 댓글에 중단과 새 리뷰 요청 방법을 안내하는지 확인한다.
