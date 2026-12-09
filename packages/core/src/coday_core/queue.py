@@ -66,6 +66,9 @@ async def enqueue(
     if requester:
         await repository_access(github, repository_id, requester, "write")
     with transaction() as db:
+        existing_review_id = db.scalar(select(Review.id).where(Review.request_key == request_key))
+        if existing_review_id:
+            return existing_review_id
         repo = db.get(Repository, repository_id)
         install = db.get(Installation, repo.installation_id) if repo else None
         if not repo or not install or not install.active or not repo.active:
@@ -111,9 +114,9 @@ async def enqueue(
         settings = effective_settings(repo, install)
         if trigger == "automatic" and not settings.automatic:
             return None
-        existing = db.scalar(select(Review).where(Review.request_key == request_key))
-        if existing:
-            return existing.id
+        existing_review_id = db.scalar(select(Review.id).where(Review.request_key == request_key))
+        if existing_review_id:
+            return existing_review_id
         # failed·cancelled를 포함해 자동·수동 실행 기록이 있으면 자동 리뷰를 추가하지 않는다.
         if trigger == "automatic" and db.scalar(
             select(Review.id)

@@ -800,3 +800,16 @@ async def test_daily_limit_resets_next_day(github, monkeypatch):
     with transaction() as db:
         assert db.get(DailyUsage, (1, today)).count == 1
         assert db.get(DailyUsage, (1, today + timedelta(days=1))).count == 1
+
+
+# 이미 처리된 request_key 재요청은 외부 PR 조회 없이 기존 리뷰 ID를 그대로 반환하는지 확인한다.
+async def test_duplicate_request_key_returns_existing_without_github_pr_fetch(github, monkeypatch):
+    first = await enqueue(github, 20, 1, "dup-key", "automatic")
+    assert first is not None
+
+    async def fail_github(*args, **kwargs):
+        raise AssertionError("이미 처리된 request_key에서는 GitHub API가 호출되지 않아야 합니다.")
+
+    monkeypatch.setattr(github, "installation_token", fail_github)
+    monkeypatch.setattr(github, "request", fail_github)
+    assert await enqueue(github, 20, 1, "dup-key", "automatic") == first
