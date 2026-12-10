@@ -22,7 +22,7 @@ def agent(monkeypatch, tmp_path):
     monkeypatch.setenv("RB_PR_JSON", str(tmp_path / "pr.json"))
     monkeypatch.setenv("RB_OUT", str(tmp_path / "findings.json"))
     monkeypatch.setenv("RB_CONFIG_MODEL", "test-model")
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("REVIEW_API_KEY", "test-key")
     monkeypatch.setattr(module, "AsyncOpenAI", lambda **kwargs: SimpleNamespace(close=AsyncMock()))
     monkeypatch.setattr(module, "set_default_openai_client", lambda *args, **kwargs: None)
     monkeypatch.setattr(module, "set_tracing_disabled", lambda *args: None)
@@ -68,7 +68,7 @@ async def test_reviewbench_passes_pr_context_to_shared_judge(
     agent.judge.assert_awaited_once()
     inputs, instructions, settings, _ = agent.judge.call_args.args
     assert instructions == ""
-    assert settings.openai_model == "test-model"
+    assert settings.review_model == "test-model"
     assert [file.file_path for file in inputs.files] == ["a.py"]
     assert inputs.files[0].hunks[0].lines[0].content == "x = 1"
     assert inputs.related_files == {"helper.py": "x = 1"}
