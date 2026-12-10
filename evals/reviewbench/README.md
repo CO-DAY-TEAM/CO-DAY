@@ -10,6 +10,7 @@ CO-DAY Docker 이미지로 리뷰를 생성하고 공식 ReviewBench 채점기�
 | `Dockerfile` | 로컬 평가와 공식 제출에 공통으로 사용하는 리뷰어 이미지 |
 | `run.sh` | 이미지 빌드 → 공식 리뷰 실행 → 원본 보관 → 공식 채점 |
 | `models.json` | 심사 모델 사양. 최초 로그인 전에 복사하고 평가마다 자동 복사하며, 키·토큰은 포함하지 않음 |
+| `REVIEWBENCH_COMMIT` | 평가에 사용할 ReviewBench 기준 커밋 |
 
 ## 설치 및 설정
 
@@ -25,19 +26,29 @@ Git, 실행 중인 Docker Desktop, Node.js 20 이상, npm, Bash, jq가 필요합
 cp evals/reviewbench/.env.example evals/reviewbench/.env
 ```
 
+리뷰 provider를 바꿀 때는 `REVIEW_PROVIDER`, `RB_CONFIG_MODEL`, `REVIEW_API_KEY`를 함께 변경합니다.
+
 ### ReviewBench 설치
 
-아래 커밋의 공식 평가 도구와 의존성을 설치합니다.
+`REVIEWBENCH_COMMIT`에 적힌 기준 커밋의 공식 평가 도구와 의존성을 설치합니다.
 
 ```bash
 mkdir -p evals/reviewbench/.cache
 git clone https://github.com/review-bench/ReviewBench.git evals/reviewbench/.cache/ReviewBench
 
-git -C evals/reviewbench/.cache/ReviewBench checkout --detach 36cc8a8dbce3375c80f58f957a2a2be34681cf49
+git -C evals/reviewbench/.cache/ReviewBench checkout --detach "$(cat evals/reviewbench/REVIEWBENCH_COMMIT)"
 (cd evals/reviewbench/.cache/ReviewBench && npm ci)
 ```
 
-ReviewBench는 위 커밋으로 고정하며, 업데이트가 필요할 때만 커밋과 의존성을 함께 변경합니다.
+기준 커밋은 `REVIEWBENCH_COMMIT`에서만 변경합니다. 설치된 커밋이 기준 커밋과 다르면 `run.sh`가 평가를 시작하지 않고 아래 업데이트 명령을 안내합니다.
+
+```bash
+git -C evals/reviewbench/.cache/ReviewBench fetch
+git -C evals/reviewbench/.cache/ReviewBench checkout --detach "$(cat evals/reviewbench/REVIEWBENCH_COMMIT)"
+(cd evals/reviewbench/.cache/ReviewBench && npm ci)
+```
+
+버전을 바꾸면 정답 지적과 채점 방식이 달라질 수 있으므로 이전 버전의 점수와 직접 비교하지 않습니다. 실행에 사용한 ReviewBench 커밋은 `run.json`에 기록됩니다.
 
 ### 심사 모델 및 인증 설정
 
@@ -74,7 +85,7 @@ pi 화면에서 `/login`을 입력하고 **ChatGPT Plus/Pro (Codex)**를 선택�
 
 #### OpenAI API 키
 
-`.env`에 `JUDGE_PROVIDER=openai`를 지정합니다. 리뷰 생성에 사용하는 `OPENAI_API_KEY`를 채점에도 사용하며, pi 로그인은 필요하지 않습니다. 리뷰 생성과 채점 모두 해당 키의 API 사용량으로 과금됩니다.
+`.env`에 `JUDGE_PROVIDER=openai`를 지정합니다. `OPENAI_API_KEY`로 채점하며, pi 로그인은 필요하지 않습니다. 채점은 해당 키의 API 사용량으로 과금됩니다.
 
 pi의 `.cache/pi/auth.json`에 `openai` API 키를 따로 저장한 경우에는 pi의 인증 우선순위에 따라 저장된 키로 채점합니다.
 
@@ -128,6 +139,6 @@ PR 저장소는 `.cache/work/repos/`에서 재사용하고 리뷰·점수는 실
 docker build --platform linux/amd64 -f evals/reviewbench/Dockerfile -t coday-reviewbench:dev .
 ```
 
-제출 시 리뷰 모델, OpenAI API 주소(`https://api.openai.com/v1`), `OPENAI_API_KEY`를 로컬과 동일하게 지정합니다.
+공식 제출은 현재 OpenAI 리뷰 모델만 지원합니다. 제출 시 리뷰 모델, OpenAI API 주소(`https://api.openai.com/v1`), `REVIEW_API_KEY`를 로컬과 동일하게 지정합니다.
 
 개인 Codex 로그인과 심사 설정은 이미지에 포함되지 않습니다. 공식 심사는 별도 모델로 다시 실행되므로 로컬 점수와 달라질 수 있습니다.

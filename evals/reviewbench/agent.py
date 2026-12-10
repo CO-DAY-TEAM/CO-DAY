@@ -281,17 +281,13 @@ async def review() -> None:
     model = os.environ["RB_CONFIG_MODEL"]
 
     # CO-DAY 기본 설정에 실행용 키·모델을 적용한다. 컨테이너의 .env는 읽지 않는다.
-    settings = Settings(
-        _env_file=None,
-        openai_model=model,
-        openai_api_key=os.environ["OPENAI_API_KEY"],
-    )
+    settings = Settings(_env_file=None, review_model=model)
 
     # Agents SDK 추적은 끄고, CO-DAY의 리뷰 호출에 사용할 OpenAI 클라이언트를 지정한다.
     set_tracing_disabled(True)
     client = AsyncOpenAI(
-        api_key=os.environ["OPENAI_API_KEY"],
-        base_url=os.environ.get("RB_MODEL_BASE_URL") or "https://api.openai.com/v1",
+        api_key=settings.review_api_key.get_secret_value(),
+        base_url=os.environ.get("RB_MODEL_BASE_URL") or settings.review_base_url,
         # 운영 워커와 동일하게 재시도는 Agents SDK에 맡기고 요청 제한은 180초로 둔다.
         max_retries=0,
         timeout=180,

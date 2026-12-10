@@ -76,7 +76,7 @@ async def test_judge_reviews_all_files_in_one_call(inputs, monkeypatch, title, b
     run = AsyncMock(return_value=SimpleNamespace(final_output=output))
     reserve = AsyncMock()
     monkeypatch.setattr(service.Runner, "run", run)
-    settings = Settings(_env_file=None, openai_api_key="test-key")
+    settings = Settings(_env_file=None, review_api_key="test-key")
 
     result = await service.judge(inputs, "리뷰 지침", settings, reserve)
 
@@ -105,7 +105,7 @@ async def test_judge_reviews_all_files_in_one_call(inputs, monkeypatch, title, b
 async def test_judge_pr_body_token_limit(inputs, monkeypatch, body, should_truncate):
     monkeypatch.delenv("MAX_PR_BODY_TOKENS", raising=False)
     monkeypatch.delenv("MAX_INPUT_TOKENS", raising=False)
-    settings = Settings(_env_file=None, openai_api_key="test-key")
+    settings = Settings(_env_file=None, review_api_key="test-key")
     encoding = tiktoken.get_encoding("o200k_base")
     assert settings.max_pr_body_tokens == 4000
     assert (len(encoding.encode_ordinary(body)) > settings.max_pr_body_tokens) == should_truncate
@@ -135,7 +135,7 @@ async def test_judge_pr_body_token_limit(inputs, monkeypatch, body, should_trunc
 async def test_judge_payload_token_limit(inputs, monkeypatch):
     monkeypatch.delenv("MAX_PR_BODY_TOKENS", raising=False)
     monkeypatch.delenv("MAX_INPUT_TOKENS", raising=False)
-    settings = Settings(_env_file=None, openai_api_key="test-key")
+    settings = Settings(_env_file=None, review_api_key="test-key")
     run = AsyncMock(return_value=SimpleNamespace(final_output=ReviewResult()))
     reserve = AsyncMock()
     monkeypatch.setattr(service.Runner, "run", run)

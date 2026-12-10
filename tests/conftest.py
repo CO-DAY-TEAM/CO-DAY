@@ -6,27 +6,38 @@ from alembic.config import Config
 from coday_core.config import get_settings
 from coday_core.db import engine
 from coday_core.db.models import Base
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 
 @pytest.fixture(scope="session")
 def database():
-    url = os.environ.get("TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("TEST_DATABASE_URL을 별도 PostgreSQL 테스트 DB로 설정하세요.")
-    assert make_url(url).database.endswith("_test"), "검증 DB 이름은 _test로 끝나야 합니다."
-    os.environ["DATABASE_URL"] = url
+    url = make_url(get_settings().database_url)
+    # 다른 서버에 테스트 DB를 만들거나 삭제하지 않도록 로컬 DB에서만 실행
+    assert url.host in {"localhost", "127.0.0.1"}, "DB 테스트는 로컬 DB에서만 실행할 수 있습니다."
+    test_url = url.set(database=f"{url.database}_test")
+
+    admin_engine = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    with admin_engine.connect() as connection:
+        connection.execute(text(f'DROP DATABASE IF EXISTS "{test_url.database}"'))
+        connection.execute(text(f'CREATE DATABASE "{test_url.database}"'))
+
+    os.environ["DATABASE_URL"] = test_url.render_as_string(hide_password=False)
     get_settings.cache_clear()
     engine.cache_clear()
-    command.upgrade(Config("alembic.ini"), "head")
-    yield
-    engine().dispose()
+    try:
+        command.upgrade(Config("alembic.ini"), "head")
+        yield
+    finally:
+        engine().dispose()
+        with admin_engine.connect() as connection:
+            connection.execute(text(f'DROP DATABASE "{test_url.database}"'))
+        admin_engine.dispose()
 
 
 @pytest.fixture
 def db(database):
+    yield
     with engine().begin() as connection:
         tables = ", ".join(f'"{table}"' for table in Base.metadata.tables)
         connection.execute(text(f"TRUNCATE {tables} CASCADE"))
-    yield

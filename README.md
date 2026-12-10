@@ -2,7 +2,11 @@
 
 GitHub Pull Request를 자동으로 분석해 리뷰 코멘트를 남기는 AI 코드 리뷰 에이전트와, 처리 결과·통계·설정을 제공하는 대시보드입니다.
 
-🔗 서비스 주소: https://co-day.me (준비 중)
+🔗 서비스 주소: https://co-day.me (테스트 운영 중)
+
+| 대시보드 | PR 리뷰 |
+| --- | --- |
+| <img src="assets/readme/dashboard-demo.webp" alt="CO-DAY 대시보드 데모" width="390"> | <img src="assets/readme/pr-review-demo.webp" alt="CO-DAY PR 리뷰 데모" width="390"> |
 
 ## 주요 기능
 
@@ -40,12 +44,12 @@ flowchart LR
 | 영역 | 기술 |
 | --- | --- |
 | 백엔드 | Python 3.12, FastAPI, Pydantic v2 |
-| 에이전트 | OpenAI Agents SDK |
+| 에이전트 | OpenAI Agents SDK, tiktoken, Langfuse |
 | GitHub 연동 | GitHub App |
 | 비동기 처리 | PostgreSQL 기반 큐 |
 | DB | PostgreSQL 16, SQLAlchemy 2.0, Alembic |
-| 프론트엔드 | React, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui |
-| 코드 품질 | ruff, Oxlint, pyright, import-linter, pytest |
+| 프론트엔드 | React, TypeScript, Vite |
+| 코드 품질 | ruff, Oxlint, pytest, pre-commit |
 | 인프라 | Docker Compose, Caddy, AWS EC2, GitHub Actions |
 | 모노레포 | uv workspace, pnpm |
 
@@ -66,6 +70,7 @@ co-day/
 │       ├── judge/
 │       └── act/
 ├── tests/            # 파이프라인 전체 흐름 테스트
+├── evals/            # 리뷰 품질 평가 (reviewbench)
 ├── fixtures/         # 테스트용 PR 샘플 데이터
 ├── scripts/          # 개발·배포 보조 스크립트
 ├── docs/             # 설계 문서
@@ -120,5 +125,8 @@ docker compose up --build
 ## 테스트
 
 ```bash
+# 테스트에 필요한 DB 실행
+docker compose up -d --wait db
+
 uv run pytest
 ```

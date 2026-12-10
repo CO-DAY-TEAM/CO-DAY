@@ -66,14 +66,45 @@ async def enqueue(
     if requester:
         await repository_access(github, repository_id, requester, "write")
     with transaction() as db:
+        existing_review_id = db.scalar(select(Review.id).where(Review.request_key == request_key))
+        if existing_review_id:
+            return existing_review_id
+        repo = db.get(Repository, repository_id)
+        install = db.get(Installation, repo.installation_id) if repo else None
+        if not repo or not install or not install.active or not repo.active:
+            return None
+        installation_id, repo_id, full_name = install.id, repo.id, repo.full_name
+
+    # DB 행 잠금을 잡은 채 외부 HTTP를 await하지 않도록 GitHub PR 조회를 트랜잭션 밖에서 수행한다.
+    token = await github.installation_token(installation_id, repo_id)
+    pr = await github.request(token, "GET", f"{repo_path(full_name)}/pulls/{number}")
+    if pr["state"] != "open":
+        raise ServiceError("pr_closed", "open 상태의 PR에서 리뷰를 요청해 주세요.")
+    if trigger == "automatic" and (
+        pr["draft"]
+        or pr["user"]["type"] == "Bot"
+        or pr["user"]["login"].endswith("[bot]")
+        or not pr["head"]["repo"]
+        or pr["head"]["repo"]["id"] != repo_id
+    ):
+        return None
+    head = pr["head"]["sha"]
+
+    with transaction() as db:
         repo = db.get(Repository, repository_id)
         if not repo:
             return None
+        # installation 단위 DB 잠금으로 실행 기록 확인과 생성을 순서대로 처리한다.
         install = db.scalar(
             select(Installation).where(Installation.id == repo.installation_id).with_for_update()
         )
         db.refresh(repo)
-        if not install.active or not repo.active:
+        if (
+            not install
+            or not install.active
+            or not repo.active
+            or repo.installation_id != install.id
+        ):
             return None
         if install.paused:
             raise ServiceError(
@@ -83,10 +114,9 @@ async def enqueue(
         settings = effective_settings(repo, install)
         if trigger == "automatic" and not settings.automatic:
             return None
-        existing = db.scalar(select(Review).where(Review.request_key == request_key))
-        if existing:
-            return existing.id
-        # installation 단위 DB 잠금으로 실행 기록 확인과 생성을 순서대로 처리한다.
+        existing_review_id = db.scalar(select(Review.id).where(Review.request_key == request_key))
+        if existing_review_id:
+            return existing_review_id
         # failed·cancelled를 포함해 자동·수동 실행 기록이 있으면 자동 리뷰를 추가하지 않는다.
         if trigger == "automatic" and db.scalar(
             select(Review.id)
@@ -97,20 +127,6 @@ async def enqueue(
             .limit(1)
         ):
             return None
-        await github.check_installation(install.id, repo.full_name)
-        token = await github.installation_token(install.id, repo.id)
-        pr = await github.request(token, "GET", f"{repo_path(repo.full_name)}/pulls/{number}")
-        if pr["state"] != "open":
-            raise ServiceError("pr_closed", "open 상태의 PR에서 리뷰를 요청해 주세요.")
-        if trigger == "automatic" and (
-            pr["draft"]
-            or pr["user"]["type"] == "Bot"
-            or pr["user"]["login"].endswith("[bot]")
-            or not pr["head"]["repo"]
-            or pr["head"]["repo"]["id"] != repo.id
-        ):
-            return None
-        head = pr["head"]["sha"]
         db.execute(
             insert(PullRequest)
             .values(repository_id=repo.id, number=number, head_sha=head)
@@ -156,7 +172,7 @@ async def enqueue(
             head_sha=head,
             base_sha=pr["base"]["sha"],
             settings=settings.model_dump(),
-            model=github.settings.openai_model,
+            model=github.settings.review_model,
             trigger=trigger,
             requester=requester,
         )
@@ -170,24 +186,37 @@ async def retry_review(github: GitHub, review_id: str, login: str):
         review = db.get(Review, review_id)
         if not review:
             raise ServiceError("not_found", "리뷰를 찾을 수 없습니다.", 404)
-    repo, install, token, _ = await repository_access(github, review.repository_id, login, "write")
+        repository_id, pr_number, head_sha = review.repository_id, review.pr_number, review.head_sha
+    repo, install, token, _ = await repository_access(github, repository_id, login, "write")
+
+    # DB 행 잠금을 잡은 채 외부 HTTP를 await하지 않도록 GitHub PR 조회를 트랜잭션 밖에서 수행한다.
+    pr = await github.request(token, "GET", f"{repo_path(repo.full_name)}/pulls/{pr_number}")
+    if pr["state"] != "open" or pr["head"]["sha"] != head_sha:
+        raise ServiceError(
+            "head_changed",
+            "PR이 closed 상태이거나 새 커밋 등으로 head SHA가 변경되었습니다. open 상태의 PR에서 새 리뷰를 요청해 주세요.",
+        )
+
     with transaction() as db:
         install = db.scalar(
             select(Installation).where(Installation.id == install.id).with_for_update()
         )
+        repo_row = db.get(Repository, repo.id)
         review = db.scalar(select(Review).where(Review.id == review_id).with_for_update())
+        if (
+            not install
+            or not install.active
+            or not repo_row
+            or not repo_row.active
+            or repo_row.installation_id != install.id
+        ):
+            raise ServiceError("access_removed", "접근 가능한 저장소가 아닙니다.", 403)
         if install.paused:
             raise ServiceError("paused", "전체 중지 상태입니다. 중지를 해제한 뒤 재시도해 주세요.")
+        if not review:
+            raise ServiceError("not_found", "리뷰를 찾을 수 없습니다.", 404)
         if review.status != "failed":
             raise ServiceError("not_failed", "실패한 리뷰만 재시도할 수 있습니다.")
-        pr = await github.request(
-            token, "GET", f"{repo_path(repo.full_name)}/pulls/{review.pr_number}"
-        )
-        if pr["state"] != "open" or pr["head"]["sha"] != review.head_sha:
-            raise ServiceError(
-                "head_changed",
-                "PR이 closed 상태이거나 새 커밋 등으로 head SHA가 변경되었습니다. open 상태의 PR에서 새 리뷰를 요청해 주세요.",
-            )
         if db.scalar(
             select(Review.id).where(
                 Review.repository_id == repo.id,
