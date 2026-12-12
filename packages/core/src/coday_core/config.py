@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     max_input_bytes: int = Field(default=20_000_000, ge=1000)
     # 리뷰 요청의 입력 토큰 한도
     max_input_tokens: int = Field(default=200_000, ge=1)
+    # PR 본문 토큰 한도. 잘림 표시를 포함할 여유를 둔다.
+    max_pr_body_tokens: int = Field(default=4_000, ge=8)
     # 리뷰 요청의 출력 토큰 한도(추론 토큰 포함)
     max_output_tokens: int = Field(default=50_000, ge=1)
     # 관련 파일 후보의 최대 크기(바이트)
