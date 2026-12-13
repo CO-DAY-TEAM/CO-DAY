@@ -1,4 +1,3 @@
-# API 서버 애플리케이션 진입점
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path

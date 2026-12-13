@@ -1,4 +1,5 @@
-# 수집 → diff 파싱·검증 → 파일별로 묶어 전체 PR 입력 구성
+"""PR 변경 내용을 수집하고 파싱·검증한 뒤 파일별로 묶어 리뷰 입력 구성"""
+
 import logging
 
 from coday.core.errors import ServiceError

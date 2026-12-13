@@ -1,4 +1,5 @@
-# 리뷰 조회 라우트
+"""리뷰 조회 및 재시도"""
+
 from fastapi import APIRouter, Request
 from sqlalchemy import func, select
 

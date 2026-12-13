@@ -1,4 +1,3 @@
-# 분석된 파일과 diff 줄 정보의 계약 스키마
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field

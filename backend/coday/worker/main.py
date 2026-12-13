@@ -1,4 +1,3 @@
-# 워커 프로세스 진입점
 import asyncio
 import logging
 from contextlib import AsyncExitStack

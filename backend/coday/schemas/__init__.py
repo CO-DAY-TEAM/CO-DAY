@@ -1,4 +1,3 @@
-# 서비스 간 계약 스키마 패키지 초기화
 from coday.schemas.analyzed_file import (
     AnalyzedFile,
     DiffLine,

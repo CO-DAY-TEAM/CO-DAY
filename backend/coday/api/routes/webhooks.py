@@ -1,4 +1,5 @@
-# GitHub 웹훅 수신 라우트
+"""GitHub 웹훅 수신"""
+
 import json
 
 from fastapi import APIRouter, Request

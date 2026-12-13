@@ -1,4 +1,5 @@
-# 작업 큐 연동
+"""리뷰 작업 큐 관리"""
+
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import select, update

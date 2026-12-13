@@ -1,4 +1,5 @@
-# 연결된 저장소 관리 라우트
+"""연결된 저장소 관리"""
+
 from fastapi import APIRouter, Request
 
 from coday.api.dependencies import current_session, user_token

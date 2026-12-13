@@ -1,4 +1,5 @@
-# 웹훅 이벤트를 검증하고 리뷰 작업을 큐에 등록
+"""웹훅 이벤트를 검증하고 리뷰 작업을 큐에 등록"""
+
 import hashlib
 import hmac
 import re

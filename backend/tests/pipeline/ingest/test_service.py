@@ -1,4 +1,5 @@
-# 웹훅 수신 분류(필터링) 단위 테스트
+"""웹훅 수신 분류(필터링) 검증"""
+
 import pytest
 
 from coday.pipeline.ingest.service import classify_delivery

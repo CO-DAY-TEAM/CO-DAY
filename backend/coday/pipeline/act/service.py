@@ -1,4 +1,5 @@
-# 리뷰 결과를 GitHub PR에 게시
+"""리뷰 결과를 GitHub PR에 게시"""
+
 import hashlib
 import re
 from collections import Counter
