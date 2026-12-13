@@ -1,6 +1,6 @@
 from difflib import unified_diff
 
-from coday_pipeline.analyze.diff_parser import parse_patch
+from coday.pipeline.analyze.diff_parser import parse_patch
 
 
 # patch에서 추가·삭제 줄 번호가 빠짐없이 유지되는지 확인한다.

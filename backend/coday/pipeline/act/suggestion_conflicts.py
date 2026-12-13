@@ -2,7 +2,7 @@
 
 import json
 
-from coday_contracts.review_result import Finding, ReviewResult
+from coday.schemas.review_result import Finding, ReviewResult
 
 SEVERITY_ORDER = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 

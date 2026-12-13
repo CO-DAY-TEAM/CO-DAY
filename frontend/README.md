@@ -7,17 +7,17 @@ React·TypeScript·Vite로 구현한 대시보드입니다. GitHub 로그인, �
 CO-DAY 폴더에서 실행합니다.
 
 ```bash
-pnpm --dir apps/web install --frozen-lockfile
-pnpm --dir apps/web dev
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend dev
 ```
 
-Vite는 `/api` 요청을 `http://127.0.0.1:8000`의 FastAPI 서버로 전달합니다. API·Worker 실행과 GitHub App 연결은 [프로젝트 실행 안내](../../README.md)를 따릅니다.
+Vite는 `/api` 요청을 `http://127.0.0.1:8000`의 FastAPI 서버로 전달합니다. API·Worker 실행과 GitHub App 연결은 [프로젝트 실행 안내](../README.md)를 따릅니다.
 
 ## 정적 검사와 빌드
 
 ```bash
-pnpm --dir apps/web lint
-pnpm --dir apps/web build
+pnpm --dir frontend lint
+pnpm --dir frontend build
 ```
 
 `lint`는 Oxlint를 실행합니다. `build`는 TypeScript 검사 후 Vite로 빌드하며, 결과는 `dist/`에 생성됩니다. 빌드된 화면은 FastAPI 서버에서 제공합니다.

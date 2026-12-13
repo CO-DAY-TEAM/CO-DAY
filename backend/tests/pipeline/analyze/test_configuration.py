@@ -1,10 +1,10 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from coday_contracts import ReviewJob, ReviewSettings
-from coday_core.config import Settings
-from coday_pipeline.analyze.collector import collect
-from coday_pipeline.analyze.configuration import configuration_priorities
+from coday.core.config import Settings
+from coday.pipeline.analyze.collector import collect
+from coday.pipeline.analyze.configuration import configuration_priorities
+from coday.schemas import ReviewJob, ReviewSettings
 
 REPO = "https://github.com/example/service"
 PATHS = {

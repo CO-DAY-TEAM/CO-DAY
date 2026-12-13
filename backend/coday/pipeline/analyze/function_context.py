@@ -10,10 +10,10 @@ import ast
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
-from coday_contracts.review_input import FunctionContext, FunctionFragment
 from tree_sitter import Language, Parser
 
-from coday_pipeline.analyze.diff_parser import parse_header, parse_patch
+from coday.pipeline.analyze.diff_parser import parse_header, parse_patch
+from coday.schemas.review_input import FunctionContext, FunctionFragment
 
 SUPPORTED_SUFFIXES = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
 JS_FUNCTIONS = {

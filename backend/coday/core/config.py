@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     # 중단된 워커 작업의 복구 횟수 한도
     worker_recoveries: int = Field(default=3, ge=1, le=10)
     # API 서버에서 제공할 프런트엔드 빌드 결과 경로
-    web_dist: Path = Path("apps/web/dist")
+    web_dist: Path = Path("frontend/dist")
 
     @property
     def review_base_url(self) -> str | None:

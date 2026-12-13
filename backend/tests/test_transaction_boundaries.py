@@ -17,21 +17,16 @@ def _is_transaction_call(expr: ast.expr) -> bool:
 # 모든 프로덕션 코드의 with transaction() 블록에 await/async with/async for가 없는지 정적으로 검증한다.
 def test_no_async_await_inside_sync_transaction():
     violations: list[str] = []
-    for folder in ("apps", "packages"):
-        for path in sorted((ROOT / folder).rglob("*.py")):
-            if {"tests", "node_modules", ".venv"} & set(path.parts):
-                continue
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.With) and any(
-                    _is_transaction_call(item.context_expr) for item in node.items
-                ):
-                    for child in ast.walk(node):
-                        if isinstance(child, ASYNC_NODES):
-                            rel = path.relative_to(ROOT)
-                            violations.append(
-                                f"{rel}:{child.lineno} (transaction at L{node.lineno})"
-                            )
+    for path in sorted((ROOT / "coday").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.With) and any(
+                _is_transaction_call(item.context_expr) for item in node.items
+            ):
+                for child in ast.walk(node):
+                    if isinstance(child, ASYNC_NODES):
+                        rel = path.relative_to(ROOT)
+                        violations.append(f"{rel}:{child.lineno} (transaction at L{node.lineno})")
     assert not violations, (
         "동기 transaction() 블록 내부에 비동기 대기 구문이 있습니다:\n" + "\n".join(violations)
     )

@@ -1,5 +1,10 @@
 import pytest
-from coday_contracts import (
+
+from coday.core.models import Review
+from coday.pipeline.act.service import build_inline_comment, build_publication
+from coday.pipeline.analyze.diff_parser import parse_patch
+from coday.pipeline.analyze.file_filter import exclusion
+from coday.schemas import (
     AnalyzedFile,
     DiffLine,
     ParsedHunk,
@@ -7,11 +12,7 @@ from coday_contracts import (
     ReviewResult,
     ReviewSettings,
 )
-from coday_contracts.review_result import Finding
-from coday_core.db.models import Review
-from coday_pipeline.act.service import build_inline_comment, build_publication
-from coday_pipeline.analyze.diff_parser import parse_patch
-from coday_pipeline.analyze.file_filter import exclusion
+from coday.schemas.review_result import Finding
 
 
 def finding_data(**updates):
@@ -94,7 +95,7 @@ def test_inline_comment_falls_back_for_invalid_badge_url():
 def test_overlapping_suggestions_keep_priority_and_preserve_findings():
     from itertools import permutations
 
-    from coday_pipeline.suggestion_conflicts import resolve_suggestion_conflicts
+    from coday.pipeline.act.suggestion_conflicts import resolve_suggestion_conflicts
 
     data = [
         finding_data(title="wide", severity="Medium", start_line=1, line=5, suggestion="wide"),

@@ -12,11 +12,11 @@ from agents import (
     retry_policies,
 )
 from agents.retry import RetryPolicyContext
-from coday_contracts import ReviewInput, ReviewResult
-from coday_core.config import Settings
-from coday_core.errors import ServiceError
 
-from coday_pipeline.judge.prompts import INSTRUCTIONS
+from coday.core.config import Settings
+from coday.core.errors import ServiceError
+from coday.pipeline.judge.prompts import INSTRUCTIONS
+from coday.schemas import ReviewInput, ReviewResult
 
 
 def validate_findings(result: ReviewResult, inputs: ReviewInput) -> ReviewResult:

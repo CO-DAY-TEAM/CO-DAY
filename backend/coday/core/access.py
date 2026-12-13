@@ -1,11 +1,11 @@
-from coday_contracts import ReviewSettings
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from coday_core.db import transaction
-from coday_core.db.models import Installation, Repository, Review, now
-from coday_core.errors import ServiceError
-from coday_core.github import GitHub, repo_path, segment
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.github import GitHub, repo_path, segment
+from coday.core.models import Installation, Repository, Review, now
+from coday.schemas import ReviewSettings
 
 LEVEL = {"none": 0, "read": 1, "triage": 1, "write": 2, "maintain": 2, "admin": 3}
 

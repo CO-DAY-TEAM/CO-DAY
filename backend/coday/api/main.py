@@ -3,10 +3,6 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from coday_core.config import get_settings
-from coday_core.db import transaction
-from coday_core.errors import ServiceError
-from coday_core.github import GitHub
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -14,7 +10,11 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
-from coday_api.routes import auth, repos, reviews, settings, webhooks
+from coday.api.routes import auth, repos, reviews, settings, webhooks
+from coday.core.config import get_settings
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.github import GitHub
 
 
 @asynccontextmanager

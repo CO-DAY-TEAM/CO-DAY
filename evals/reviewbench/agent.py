@@ -7,25 +7,26 @@ import subprocess
 from pathlib import Path, PurePosixPath
 
 from agents import set_default_openai_client, set_tracing_disabled
-from coday_contracts import AnalyzedFile, Finding, ReviewInput, ReviewResult, ReviewSettings
-from coday_core.config import Settings
-from coday_pipeline.analyze.configuration import (
+from openai import AsyncOpenAI
+
+from coday.core.config import Settings
+from coday.pipeline.analyze.configuration import (
     CONFIG_SUFFIXES,
     configuration_priorities,
     patch_source,
 )
-from coday_pipeline.analyze.diff_parser import parse_header, parse_patch
-from coday_pipeline.analyze.file_filter import decode, exclusion
-from coday_pipeline.analyze.function_context import FunctionContextBuilder
-from coday_pipeline.analyze.import_aliases import config_candidates, parse_config
-from coday_pipeline.analyze.imports import (
+from coday.pipeline.analyze.diff_parser import parse_header, parse_patch
+from coday.pipeline.analyze.file_filter import decode, exclusion
+from coday.pipeline.analyze.function_context import FunctionContextBuilder
+from coday.pipeline.analyze.import_aliases import config_candidates, parse_config
+from coday.pipeline.analyze.imports import (
     SOURCE_SUFFIXES,
     eligible_context,
     import_priorities,
     related_candidates,
 )
-from coday_pipeline.judge.service import judge
-from openai import AsyncOpenAI
+from coday.pipeline.judge.service import judge
+from coday.schemas import AnalyzedFile, Finding, ReviewInput, ReviewResult, ReviewSettings
 
 
 def git(repo: Path, *args: str) -> bytes:

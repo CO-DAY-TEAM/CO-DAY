@@ -4,10 +4,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 import tiktoken
-from coday_contracts import AnalyzedFile, DiffLine, Finding, ParsedHunk, ReviewInput, ReviewResult
-from coday_core.config import Settings
-from coday_core.errors import ServiceError
-from coday_pipeline.judge import service
+
+from coday.core.config import Settings
+from coday.core.errors import ServiceError
+from coday.pipeline.judge import service
+from coday.schemas import AnalyzedFile, DiffLine, Finding, ParsedHunk, ReviewInput, ReviewResult
 
 
 @pytest.fixture

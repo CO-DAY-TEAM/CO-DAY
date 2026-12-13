@@ -4,9 +4,11 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from coday_core.access import effective_settings, repository_access
-from coday_core.db import transaction
-from coday_core.db.models import (
+from coday.core.access import effective_settings, repository_access
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.github import GitHub, repo_path
+from coday.core.models import (
     DailyUsage,
     Installation,
     PullRequest,
@@ -14,8 +16,6 @@ from coday_core.db.models import (
     Review,
     now,
 )
-from coday_core.errors import ServiceError
-from coday_core.github import GitHub, repo_path
 
 # 한국은 서머타임이 없어 고정 오프셋으로 충분하다.
 KST = timezone(timedelta(hours=9))

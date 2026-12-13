@@ -4,12 +4,12 @@ import hmac
 import re
 from typing import Literal
 
-from coday_core.access import disable_access, upsert_installation, upsert_repository
-from coday_core.db import transaction
-from coday_core.db.models import Repository
-from coday_core.errors import ServiceError
-from coday_core.github import GitHub
-from coday_core.queue import enqueue
+from coday.core.access import disable_access, upsert_installation, upsert_repository
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.github import GitHub
+from coday.core.models import Repository
+from coday.core.queue import enqueue
 
 WEBHOOK_EVENTS = frozenset(
     {

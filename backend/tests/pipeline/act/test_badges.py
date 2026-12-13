@@ -1,8 +1,9 @@
 from typing import get_args
 
 import pytest
-from coday_contracts.review_result import Finding
-from coday_pipeline.act.markdown import BADGE_BASE_URL, render_review_badges
+
+from coday.pipeline.act.markdown import BADGE_BASE_URL, render_review_badges
+from coday.schemas.review_result import Finding
 
 SEVERITIES = {"Critical": "critical", "High": "high", "Medium": "medium", "Low": "low"}
 CATEGORIES = {

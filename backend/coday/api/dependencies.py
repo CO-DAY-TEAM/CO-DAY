@@ -4,14 +4,15 @@ import hmac
 from datetime import timedelta
 from weakref import WeakValueDictionary
 
-from coday_core.access import repository_access
-from coday_core.db import transaction
-from coday_core.db.models import LoginSession, now
-from coday_core.errors import ServiceError
-from coday_core.github import repo_path
 from cryptography.fernet import Fernet
 from fastapi import Request
 from sqlalchemy import select
+
+from coday.core.access import repository_access
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.github import repo_path
+from coday.core.models import LoginSession, now
 
 _refresh_locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
 

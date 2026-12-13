@@ -1,7 +1,8 @@
 from alembic import context
-from coday_core.config import get_settings
-from coday_core.db import engine
-from coday_core.db.models import Base
+
+from coday.core.config import get_settings
+from coday.core.db import engine
+from coday.core.models import Base
 
 if context.is_offline_mode():
     context.configure(

@@ -9,18 +9,22 @@ from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from coday_api.dependencies import user_token
-from coday_api.main import app
-from coday_contracts import AnalyzedFile, Finding, ReviewInput, ReviewResult, ReviewSettings
-from coday_core import queue
-from coday_core.access import (
+from cryptography.fernet import Fernet
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select, text
+
+from coday.api.dependencies import user_token
+from coday.api.main import app
+from coday.core import queue
+from coday.core.access import (
     repository_access,
     upsert_installation,
     upsert_repository,
 )
-from coday_core.config import Settings
-from coday_core.db import transaction
-from coday_core.db.models import (
+from coday.core.config import Settings
+from coday.core.db import transaction
+from coday.core.errors import GitHubError, ServiceError
+from coday.core.models import (
     DailyUsage,
     Delivery,
     Installation,
@@ -30,14 +34,11 @@ from coday_core.db.models import (
     Review,
     now,
 )
-from coday_core.errors import GitHubError, ServiceError
-from coday_core.queue import enqueue, retry_review, today_kst
-from coday_pipeline.analyze.diff_parser import parse_patch
-from coday_pipeline.ingest.service import ingest
-from coday_worker import runner
-from cryptography.fernet import Fernet
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
+from coday.core.queue import enqueue, retry_review, today_kst
+from coday.pipeline.analyze.diff_parser import parse_patch
+from coday.pipeline.ingest.service import ingest
+from coday.schemas import AnalyzedFile, Finding, ReviewInput, ReviewResult, ReviewSettings
+from coday.worker import runner
 
 pytestmark = pytest.mark.usefixtures("db")
 

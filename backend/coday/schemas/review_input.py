@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from coday_contracts.analyzed_file import AnalyzedFile
+from coday.schemas.analyzed_file import AnalyzedFile
 
 
 class FunctionFragment(BaseModel):

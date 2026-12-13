@@ -1,17 +1,18 @@
 # GitHub 웹훅 수신 라우트
 import json
 
-from coday_core.db import transaction
-from coday_core.db.models import Delivery
-from coday_core.errors import ServiceError
-from coday_pipeline.ingest.service import (
+from fastapi import APIRouter, Request
+from sqlalchemy.dialects.postgresql import insert
+
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.models import Delivery
+from coday.pipeline.ingest.service import (
     WEBHOOK_EVENTS,
     apply_revocation,
     classify_delivery,
     verify_signature,
 )
-from fastapi import APIRouter, Request
-from sqlalchemy.dialects.postgresql import insert
 
 router = APIRouter(prefix="/api/webhooks")
 

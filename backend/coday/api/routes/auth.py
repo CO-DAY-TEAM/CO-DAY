@@ -6,14 +6,14 @@ import secrets
 from datetime import timedelta
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
-from coday_core.db import transaction
-from coday_core.db.models import LoginSession, OAuthState, now
-from coday_core.errors import ServiceError
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import delete, select
 
-from coday_api.dependencies import cipher, current_session, digest, mutation_session, user_token
+from coday.api.dependencies import cipher, current_session, digest, mutation_session, user_token
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.models import LoginSession, OAuthState, now
 
 router = APIRouter(prefix="/api/auth")
 

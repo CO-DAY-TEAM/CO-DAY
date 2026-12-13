@@ -1,12 +1,12 @@
-[tool.uv.workspace]
-members = ["apps/api", "apps/worker", "packages/*"]
-
 [dependency-groups]
 dev = ["pytest>=8.3", "pytest-asyncio>=0.25", "ruff>=0.11"]
 
+[tool.uv.workspace]
+members = ["backend"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["tests", "apps/api", "apps/worker", "packages"]
+testpaths = ["backend/tests"]
 addopts = ["--import-mode=importlib"]
 
 [tool.ruff]
@@ -15,3 +15,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["coday"]

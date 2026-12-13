@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: uv sync --all-packages --locked
+        run: uv sync --locked
 
       - name: Lint
         run: uv run ruff check .
@@ -52,15 +52,15 @@ jobs:
         uses: pnpm/setup@v3
         with:
           runtime: node@24
-          working-directory: apps/web
+          working-directory: frontend
           require-lockfile: true
 
       - name: Lint
-        working-directory: apps/web
+        working-directory: frontend
         run: pnpm lint
 
       - name: Build
-        working-directory: apps/web
+        working-directory: frontend
         run: pnpm build
 
   docker:
