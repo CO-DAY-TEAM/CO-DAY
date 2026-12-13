@@ -1,4 +1,5 @@
-# 리뷰할 파일인지 판단
+"""리뷰할 파일인지 판단"""
+
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 

@@ -1,4 +1,5 @@
-# GitHub의 PR patch와 관련 코드를 수집
+"""GitHub PR patch와 관련 코드 수집"""
+
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 

@@ -1,4 +1,5 @@
-# LLM으로 전체 PR의 변경 내용을 평가해 리뷰 의견 생성
+"""LLM으로 전체 PR의 변경 내용을 평가해 리뷰 의견 생성"""
+
 import json
 from collections.abc import Awaitable, Callable
 

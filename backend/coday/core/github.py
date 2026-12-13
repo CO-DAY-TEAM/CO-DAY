@@ -1,4 +1,5 @@
-# GitHub API 클라이언트
+"""GitHub API 클라이언트"""
+
 import asyncio
 import base64
 import time

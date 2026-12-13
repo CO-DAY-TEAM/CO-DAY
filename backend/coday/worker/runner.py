@@ -1,4 +1,5 @@
-# 큐에서 리뷰 작업을 꺼내 파이프라인을 실행
+"""큐에서 리뷰 작업을 꺼내 파이프라인 실행"""
+
 import asyncio
 import hashlib
 import logging

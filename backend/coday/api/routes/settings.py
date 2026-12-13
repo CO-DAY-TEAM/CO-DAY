@@ -1,4 +1,5 @@
-# 리뷰 설정 관리 라우트
+"""리뷰 설정 관리"""
+
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 from sqlalchemy import select, update

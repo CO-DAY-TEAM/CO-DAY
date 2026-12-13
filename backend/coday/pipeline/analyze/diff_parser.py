@@ -1,4 +1,4 @@
-# patch 문자열 → hunk와 줄 번호
+"""patch 문자열을 hunk와 줄 번호로 변환"""
 
 import re
 from typing import NamedTuple

@@ -1,4 +1,3 @@
-# 리뷰 결과(ReviewResult) 계약 스키마
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field

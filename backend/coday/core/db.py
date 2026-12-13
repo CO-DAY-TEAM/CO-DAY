@@ -1,4 +1,5 @@
-# 데이터베이스 연결 및 세션 관리
+"""데이터베이스 연결 및 세션 관리"""
+
 from contextlib import contextmanager
 from functools import lru_cache
 

@@ -1,4 +1,5 @@
-# GitHub OAuth 인증 라우트
+"""GitHub OAuth 로그인과 세션 처리"""
+
 import base64
 import hashlib
 import hmac

@@ -1,4 +1,5 @@
-# 데이터베이스 모델 모음
+"""데이터베이스 모델 정의"""
+
 from datetime import UTC, date, datetime
 from uuid import uuid4
 
