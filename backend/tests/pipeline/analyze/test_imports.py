@@ -2,14 +2,15 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from coday_contracts import ReviewJob, ReviewSettings
-from coday_core.config import Settings
-from coday_pipeline.analyze.collector import collect
-from coday_pipeline.analyze.imports import (
+
+from coday.core.config import Settings
+from coday.pipeline.analyze.collector import collect
+from coday.pipeline.analyze.imports import (
     eligible_context,
     import_priorities,
     related_candidates,
 )
+from coday.schemas import ReviewJob, ReviewSettings
 
 
 def test_js_import_bindings_and_fallback_priority():

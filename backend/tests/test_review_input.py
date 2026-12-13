@@ -1,4 +1,4 @@
-from coday_contracts import ReviewInput
+from coday.schemas import ReviewInput
 
 
 def test_review_input_pr_metadata_round_trip():

@@ -1,6 +1,7 @@
 # 웹훅 수신 분류(필터링) 단위 테스트
 import pytest
-from coday_pipeline.ingest.service import classify_delivery
+
+from coday.pipeline.ingest.service import classify_delivery
 
 SLUG = "test-app"
 

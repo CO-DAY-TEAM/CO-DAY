@@ -5,13 +5,14 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from coday_contracts import ReviewResult
-from coday_contracts.review_input import FunctionContext
+
+from coday.schemas import ReviewResult
+from coday.schemas.review_input import FunctionContext
 
 
 @pytest.fixture
 def agent(monkeypatch, tmp_path):
-    path = Path(__file__).resolve().parents[1] / "evals/reviewbench/agent.py"
+    path = Path(__file__).resolve().parents[2] / "evals/reviewbench/agent.py"
     spec = importlib.util.spec_from_file_location("reviewbench_eval", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

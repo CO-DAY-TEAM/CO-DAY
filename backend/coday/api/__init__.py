@@ -1,1 +1,1 @@
-# coday_api 패키지 초기화
+# coday.api 패키지 초기화

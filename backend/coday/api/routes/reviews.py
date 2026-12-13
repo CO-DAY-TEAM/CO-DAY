@@ -1,13 +1,13 @@
 # 리뷰 조회 라우트
-from coday_core.access import synchronize
-from coday_core.db import transaction
-from coday_core.db.models import PostedFinding, Repository, Review
-from coday_core.errors import ServiceError
-from coday_core.queue import retry_review
 from fastapi import APIRouter, Request
 from sqlalchemy import func, select
 
-from coday_api.dependencies import authorized_repo, current_session, mutation_session, user_token
+from coday.api.dependencies import authorized_repo, current_session, mutation_session, user_token
+from coday.core.access import synchronize
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.models import PostedFinding, Repository, Review
+from coday.core.queue import retry_review
 
 router = APIRouter(prefix="/api/reviews")
 

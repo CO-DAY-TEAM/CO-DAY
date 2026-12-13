@@ -7,8 +7,8 @@ from urllib.parse import quote
 import httpx
 import jwt
 
-from coday_core.config import Settings, get_settings
-from coday_core.errors import GitHubError, ServiceError
+from coday.core.config import Settings, get_settings
+from coday.core.errors import GitHubError, ServiceError
 
 
 def segment(value: str) -> str:

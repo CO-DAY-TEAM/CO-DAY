@@ -1,5 +1,6 @@
 from agents import set_tracing_disabled
-from coday_core.config import Settings
+
+from coday.core.config import Settings
 
 
 def setup_langfuse(settings: Settings) -> None:

@@ -5,7 +5,7 @@ from functools import lru_cache
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from coday_core.config import get_settings
+from coday.core.config import get_settings
 
 
 @lru_cache

@@ -4,12 +4,12 @@ import logging
 from contextlib import AsyncExitStack
 
 from agents import set_default_openai_client
-from coday_core.config import get_settings
-from coday_core.github import GitHub
-from coday_pipeline.langfuse import setup_langfuse
 from openai import AsyncOpenAI
 
-from coday_worker.runner import worker_loop
+from coday.core.config import get_settings
+from coday.core.github import GitHub
+from coday.core.observability import setup_langfuse
+from coday.worker.runner import worker_loop
 
 
 async def main():

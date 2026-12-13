@@ -1,5 +1,5 @@
-from coday_contracts import ReviewSettings
-from coday_pipeline.analyze.file_filter import exclusion
+from coday.pipeline.analyze.file_filter import exclusion
+from coday.schemas import ReviewSettings
 
 
 # 소스 파일은 유지하고 lockfile과 의존성 디렉터리는 리뷰 대상에서 제외하는지 확인한다.

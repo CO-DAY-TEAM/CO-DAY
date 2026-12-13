@@ -1,12 +1,11 @@
 # 수집 → diff 파싱·검증 → 파일별로 묶어 전체 PR 입력 구성
 import logging
 
-from coday_contracts import AnalyzedFile, ReviewInput, ReviewJob, ReviewSettings
-from coday_core.errors import ServiceError
-from coday_core.github import GitHub
-
-from coday_pipeline.analyze.collector import collect
-from coday_pipeline.analyze.diff_parser import parse_patch
+from coday.core.errors import ServiceError
+from coday.core.github import GitHub
+from coday.pipeline.analyze.collector import collect
+from coday.pipeline.analyze.diff_parser import parse_patch
+from coday.schemas import AnalyzedFile, ReviewInput, ReviewJob, ReviewSettings
 
 logger = logging.getLogger(__name__)
 

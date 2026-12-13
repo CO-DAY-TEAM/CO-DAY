@@ -3,12 +3,13 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
-from coday_contracts.review_input import ReviewInput
-from coday_contracts.review_result import ReviewResult
-from coday_core.db.models import Review
-from coday_pipeline.act import service
-from coday_pipeline.act.markdown import escape_prose_tildes
-from coday_pipeline.act.service import build_publication
+
+from coday.core.models import Review
+from coday.pipeline.act import service
+from coday.pipeline.act.markdown import escape_prose_tildes
+from coday.pipeline.act.service import build_publication
+from coday.schemas.review_input import ReviewInput
+from coday.schemas.review_result import ReviewResult
 
 # GitHub에서 읽기 전용으로 확인한 실제 댓글의 evidence.
 # https://github.com/choyekyo/PR-BOT-TEST/pull/1#discussion_r4366577870

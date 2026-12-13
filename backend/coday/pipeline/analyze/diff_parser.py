@@ -3,7 +3,7 @@
 import re
 from typing import NamedTuple
 
-from coday_contracts import DiffLine, ParsedHunk
+from coday.schemas import DiffLine, ParsedHunk
 
 # 파싱한 hunk와 줄 정보는 contracts의 자료형으로 Judge까지 전달한다.
 

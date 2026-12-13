@@ -3,17 +3,15 @@
 
 !pyproject.toml
 !uv.lock
-!alembic.ini
-!packages/**
-!apps/api/**
-!apps/worker/**
-!apps/web/**
-!infra/migrations/**
+!backend/pyproject.toml
+!backend/alembic.ini
+!backend/coday/**
+!backend/alembic/**
+!frontend/**
 
-# 허용한 디렉터리 안에서도 로컬 생성 파일, 테스트, 인증 정보는 제외
+# 허용한 디렉터리 안에서도 로컬 생성 파일, 인증 정보는 제외
 **/__pycache__
-**/tests
-apps/web/node_modules
-apps/web/dist
+frontend/node_modules
+frontend/dist
 **/.env
 **/*.pem

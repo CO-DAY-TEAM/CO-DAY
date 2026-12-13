@@ -3,22 +3,22 @@ import hashlib
 import re
 from collections import Counter
 
-from coday_contracts import ReviewInput, ReviewResult
-from coday_contracts.review_result import Finding
-from coday_core.config import Settings
-from coday_core.db import transaction
-from coday_core.db.models import PostedFinding, PullRequest, Review
-from coday_core.errors import ServiceError
-from coday_core.github import GitHub, repo_path
 from sqlalchemy import select
 
-from coday_pipeline.act.markdown import (
+from coday.core.config import Settings
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.github import GitHub, repo_path
+from coday.core.models import PostedFinding, PullRequest, Review
+from coday.pipeline.act.markdown import (
     BADGE_BASE_URL,
     escape_prose_tildes,
     excluded_file_row,
     render_review_badges,
 )
-from coday_pipeline.suggestion_conflicts import SEVERITY_ORDER, resolve_suggestion_conflicts
+from coday.pipeline.act.suggestion_conflicts import SEVERITY_ORDER, resolve_suggestion_conflicts
+from coday.schemas import ReviewInput, ReviewResult
+from coday.schemas.review_result import Finding
 
 CATEGORIES = {
     "bug": "버그",

@@ -1,14 +1,14 @@
 # 리뷰 설정 관리 라우트
-from coday_contracts import ReviewSettings
-from coday_core.access import effective_settings, owner_access
-from coday_core.db import transaction
-from coday_core.db.models import Installation, Repository, Review, now
-from coday_core.errors import ServiceError
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 from sqlalchemy import select, update
 
-from coday_api.dependencies import authorized_repo, mutation_session, user_token
+from coday.api.dependencies import authorized_repo, mutation_session, user_token
+from coday.core.access import effective_settings, owner_access
+from coday.core.db import transaction
+from coday.core.errors import ServiceError
+from coday.core.models import Installation, Repository, Review, now
+from coday.schemas import ReviewSettings
 
 router = APIRouter(prefix="/api/settings")
 

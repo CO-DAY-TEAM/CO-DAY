@@ -5,9 +5,9 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
-from coday_pipeline.analyze.file_filter import exclusion
-from coday_pipeline.analyze.function_context import js_tree
-from coday_pipeline.analyze.import_aliases import alias_target, configured_alias
+from coday.pipeline.analyze.file_filter import exclusion
+from coday.pipeline.analyze.function_context import js_tree
+from coday.pipeline.analyze.import_aliases import alias_target, configured_alias
 
 SOURCE_SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts"}
 

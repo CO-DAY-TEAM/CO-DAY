@@ -1,13 +1,17 @@
 import os
+from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from coday_core.config import get_settings
-from coday_core.db import engine
-from coday_core.db.models import Base
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
+
+from coday.core.config import get_settings
+from coday.core.db import engine
+from coday.core.models import Base
+
+ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
 
 @pytest.fixture(scope="session")
@@ -26,7 +30,7 @@ def database():
     get_settings.cache_clear()
     engine.cache_clear()
     try:
-        command.upgrade(Config("alembic.ini"), "head")
+        command.upgrade(Config(str(ALEMBIC_INI)), "head")
         yield
     finally:
         engine().dispose()

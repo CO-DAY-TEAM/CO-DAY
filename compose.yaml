@@ -22,7 +22,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://coday:${POSTGRES_PASSWORD:-coday}@db:5432/coday
-    command: ["alembic", "upgrade", "head"]
+    command: ["alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
     depends_on:
       db:
         condition: service_healthy
@@ -46,7 +46,7 @@ services:
     build:
       context: .
       dockerfile: infra/Dockerfile
-    command: ["python", "-m", "coday_worker.main"]
+    command: ["python", "-m", "coday.worker.main"]
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://coday:${POSTGRES_PASSWORD:-coday}@db:5432/coday

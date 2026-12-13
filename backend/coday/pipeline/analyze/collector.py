@@ -2,25 +2,24 @@
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
-from coday_contracts import FileStatus, ReviewJob, ReviewSettings
-from coday_contracts.review_input import FunctionContext
-from coday_core.errors import ServiceError
-from coday_core.github import GitHub, repo_path
-
-from coday_pipeline.analyze.configuration import (
+from coday.core.errors import ServiceError
+from coday.core.github import GitHub, repo_path
+from coday.pipeline.analyze.configuration import (
     CONFIG_SUFFIXES,
     configuration_priorities,
     patch_source,
 )
-from coday_pipeline.analyze.file_filter import decode, exclusion
-from coday_pipeline.analyze.function_context import FunctionContextBuilder
-from coday_pipeline.analyze.import_aliases import config_candidates, parse_config
-from coday_pipeline.analyze.imports import (
+from coday.pipeline.analyze.file_filter import decode, exclusion
+from coday.pipeline.analyze.function_context import FunctionContextBuilder
+from coday.pipeline.analyze.import_aliases import config_candidates, parse_config
+from coday.pipeline.analyze.imports import (
     SOURCE_SUFFIXES,
     eligible_context,
     import_priorities,
     related_candidates,
 )
+from coday.schemas import FileStatus, ReviewJob, ReviewSettings
+from coday.schemas.review_input import FunctionContext
 
 
 @dataclass(frozen=True)

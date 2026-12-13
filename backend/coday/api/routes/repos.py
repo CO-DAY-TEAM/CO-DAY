@@ -1,9 +1,9 @@
 # 연결된 저장소 관리 라우트
-from coday_core.access import effective_settings, owner_access, synchronize
-from coday_core.errors import ServiceError
 from fastapi import APIRouter, Request
 
-from coday_api.dependencies import current_session, user_token
+from coday.api.dependencies import current_session, user_token
+from coday.core.access import effective_settings, owner_access, synchronize
+from coday.core.errors import ServiceError
 
 router = APIRouter(prefix="/api/repos")
 
