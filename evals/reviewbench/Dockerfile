@@ -7,13 +7,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
 COPY --from=ghcr.io/astral-sh/uv:0.12.12 /uv /usr/local/bin/uv
 WORKDIR /app
 
-# uv workspace 해석에 필요한 프로젝트 정보를 포함하고 파이프라인 의존성만 설치
 COPY pyproject.toml uv.lock ./
-COPY packages/ packages/
-COPY apps/api/pyproject.toml apps/api/pyproject.toml
-COPY apps/worker/pyproject.toml apps/worker/pyproject.toml
+COPY backend/pyproject.toml backend/
+COPY backend/coday/ backend/coday/
 
-RUN uv sync --frozen --no-dev --package coday-pipeline --no-editable
+RUN uv sync --frozen --no-dev --no-editable
 
 # 컨테이너 시작 시 CO-DAY 어댑터 실행
 COPY evals/reviewbench/agent.py /app/agent.py

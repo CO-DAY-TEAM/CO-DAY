@@ -1,7 +1,27 @@
+# Secrets & local environment
 .env
 *.pem
-node_modules
-.venv
-__pycache__
-dist
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments & build artifacts
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Test & linter caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Frontend
+node_modules/
+
+# OS & local tools
+.DS_Store
 .claude/

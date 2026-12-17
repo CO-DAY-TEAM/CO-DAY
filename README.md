@@ -37,7 +37,7 @@ flowchart LR
 | ③ 판단 (Judge) | LLM 기반 코드 분석, 구조화된 출력, 이슈 분류 (버그 / 보안 / 성능 / 유지보수성 / 스타일, Critical / High / Medium / Low) |
 | ④ 행동 (Act) | PR 리뷰 코멘트 등록, 결과 저장 |
 
-각 단계의 결과는 저장되며, 중간에 실패하면 실패한 단계부터 다시 실행합니다.
+각 단계의 자세한 동작과 설계 원칙은 [아키텍처 문서](docs/architecture.md)를 참고하세요.
 
 ## 기술 스택
 
@@ -49,39 +49,28 @@ flowchart LR
 | 비동기 처리 | PostgreSQL 기반 큐 |
 | DB | PostgreSQL 16, SQLAlchemy 2.0, Alembic |
 | 프론트엔드 | React, TypeScript, Vite |
-| 코드 품질 | ruff, Oxlint, pytest, pre-commit |
+| 코드 품질 | ruff, Import Linter, Oxlint, pytest, pre-commit |
 | 인프라 | Docker Compose, Caddy, AWS EC2, GitHub Actions |
-| 모노레포 | uv workspace, pnpm |
+| 패키지 관리 | uv, pnpm |
 
 ## 폴더 구조
 
 ```
 co-day/
-├── apps/
-│   ├── web/          # 대시보드 (React)
-│   ├── api/          # API 서버 (웹훅 수신, 대시보드 API)
-│   └── worker/       # 파이프라인 실행 워커
-├── packages/
-│   ├── contracts/    # 모듈 간 데이터 계약 (Pydantic 스키마)
-│   ├── core/         # 공통 인프라 (DB, 큐, GitHub 클라이언트)
-│   └── pipeline/     # 파이프라인 4단계 모듈
-│       ├── ingest/
-│       ├── analyze/
-│       ├── judge/
-│       └── act/
-├── tests/            # 파이프라인 전체 흐름 테스트
-├── evals/            # 리뷰 품질 평가 (reviewbench)
-├── fixtures/         # 테스트용 PR 샘플 데이터
-├── scripts/          # 개발·배포 보조 스크립트
-├── docs/             # 설계 문서
-└── infra/            # Docker, 배포 설정
+├── backend/
+│   ├── coday/
+│   │   ├── api/          # API 서버 (웹훅 수신, 대시보드 API)
+│   │   ├── worker/       # 파이프라인 실행 워커
+│   │   ├── schemas/      # 모듈 간 데이터 스키마 (Pydantic)
+│   │   ├── pipeline/     # 파이프라인 4단계 모듈 (ingest, analyze, judge, act)
+│   │   └── core/         # 공통 기반 (설정, DB, 모델, 큐, GitHub 클라이언트)
+│   ├── alembic/          # DB 마이그레이션 (Alembic)
+│   └── tests/            # 백엔드 단위·통합 테스트
+├── frontend/             # 대시보드 (React)
+├── docs/                 # 설계 문서
+├── evals/                # 리뷰 품질 평가 (reviewbench)
+└── infra/                # Docker, 배포 설정
 ```
-
-### 설계 원칙
-
-- 파이프라인 모듈은 서로 직접 참조하지 않고, `contracts`에 정의된 스키마로만 데이터를 주고받습니다.
-- 모듈 연결은 `apps/worker`에서만 이루어집니다.
-- 모든 모듈은 같은 형태(`service.py` 진입 함수 + `tests/`)를 따릅니다.
 
 ## 시작하기
 
@@ -99,10 +88,10 @@ git clone https://github.com/<owner>/co-day.git
 cd co-day
 
 # Python 의존성
-uv sync --all-packages
+uv sync
 
 # 프론트엔드 의존성
-pnpm --dir apps/web install
+pnpm --dir frontend install
 ```
 
 ### 환경 변수
